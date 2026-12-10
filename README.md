@@ -62,7 +62,6 @@ Retail-Sales-SQL-PowerBI/
 │   ├── 04_top_products.sql (in progress)
 │   └── 05_rfm_analysis.sql (in progress)
 ├── powerbi/
-│   ├── Dashboard.pbix (in progress)
-│   └── my_dashboard.png (in progress)
+│   └── Dashboard.pbix (in progress)
 └── README.md
 ```
