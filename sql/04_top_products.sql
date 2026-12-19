@@ -1,11 +1,11 @@
 /* Which products sell the most? */
 
 SELECT stockcode,
-	MIN(description) AS description,
-	ROUND(SUM(revenue), 2) AS net_revenue,
-	SUM(quantity) AS net_units
+       product_name,
+       ROUND(SUM(revenue), 2) AS net_revenue,
+       SUM(quantity) AS net_units
 FROM sales_clean
-GROUP BY stockcode
+GROUP BY stockcode, product_name
 ORDER BY net_revenue DESC
 LIMIT 10;
 /*
@@ -14,9 +14,9 @@ LIMIT 10;
  ------------------------------------------------------------------------------------------
 |  1 |  "22423"	   | "REGENCY CAKESTAND 3 TIER"			  | 314045.02	  | 25028       |
  ------------------------------------------------------------------------------------------
-|  2 |  "85123A"   | "CREAM HANGING HEART T-LIGHT HOLDER" 	  | 248337.61	  | 90566       |
+|  2 |  "85123A"   | "WHITE HANGING HEART T-LIGHT HOLDER" 	  | 251781.63	  | 91082       |
  ------------------------------------------------------------------------------------------
-|  3 |  "85099B"   | "JUMBO BAG RED RETROSPOT"			      | 178400.52	  | 95544       |
+|  3 |  "85099B"   | "JUMBO BAG RED RETROSPOT"			      | 180512.16	  | 95963       |
  ------------------------------------------------------------------------------------------
 |  4 |  "47566"	   | "PARTY BUNTING"						  | 147079.73	  | 27915       |
  ------------------------------------------------------------------------------------------
@@ -38,11 +38,11 @@ LIMIT 10;
 Which products have the highest net quantity sold, regardless of their revenue?
 */
 SELECT stockcode,
-	MIN(description) AS description,
-	ROUND(SUM(revenue), 2) AS net_revenue,
-	SUM(quantity) AS net_units
+       product_name,
+       ROUND(SUM(revenue), 2) AS net_revenue,
+       SUM(quantity) AS net_units
 FROM sales_clean
-GROUP BY stockcode
+GROUP BY stockcode, product_name
 ORDER BY net_units DESC
 LIMIT 10;
 /*
@@ -51,17 +51,17 @@ LIMIT 10;
  ---------------------------------------------------------------------------------------
 |  1 | "84077"	  | "WORLD WAR 2 GLIDERS ASSTD DESIGNS"  |	 24083.93	  |   104435     |  
  ---------------------------------------------------------------------------------------
-|  2 | "85099B"	  | "JUMBO BAG RED RETROSPOT"	          | 178400.52	  |    95544     |
+|  2 | "85099B"	  | "JUMBO BAG RED RETROSPOT"	          | 180512.16	  |    95963     |
  ---------------------------------------------------------------------------------------
 |  3 | "21212"	  | "PACK OF 72 RETRO SPOT CAKE CASES"   |	 51275.49	  |    93774     |
  ---------------------------------------------------------------------------------------
-|  4 | "85123A"	  | "CREAM HANGING HEART T-LIGHT HOLDER" |	248337.61	  |    90566     |
+|  4 | "85123A"	  | "WHITE HANGING HEART T-LIGHT HOLDER" |	251781.63	  |    91082     |
  ---------------------------------------------------------------------------------------
-|  5 | "22197"	  | "POPCORN HOLDER"	                 |   78903.62	  |    87695     |
+|  5 | "22197"	  | "SMALL POPCORN HOLDER"	             |   78903.62	  |    87695     |
  ---------------------------------------------------------------------------------------
 |  6 | "84879"	  | "ASSORTED COLOUR BIRD ORNAMENT"	 |  128550.42	  |    79571     |
  ---------------------------------------------------------------------------------------
-|  7 | "17003"	  | "BROCADE RING PURSE "	             |   14550.64	  |    69629     |
+|  7 | "17003"	  | "BROCADE RING PURSE"	             |   14550.64	  |    69629     |
  ---------------------------------------------------------------------------------------
 |  8 | "21977"	  | "PACK OF 60 PINK PAISLEY CAKE CASES" |	  27964.43	  |    55842     |
  ---------------------------------------------------------------------------------------
@@ -75,58 +75,57 @@ LIMIT 10;
 How much of the company's total revenue comes from its top 10 products?
 */
 WITH top_10_revenue AS (
-	SELECT stockcode,
-	MIN(description) AS description,
-	ROUND(SUM(revenue), 2) AS t10_revenue
-	FROM sales_clean
-	GROUP BY stockcode
-	ORDER BY t10_revenue DESC
-	LIMIT 10
+    SELECT stockcode,
+           ROUND(SUM(revenue), 2) AS t10_revenue
+    FROM sales_clean
+    GROUP BY stockcode
+    ORDER BY t10_revenue DESC
+    LIMIT 10
 ),
 total_revenue AS (
-	SELECT ROUND(SUM(revenue), 2) AS t_revenue
-	FROM sales_clean
+    SELECT ROUND(SUM(revenue), 2) AS t_revenue
+    FROM sales_clean
 )
-
 SELECT ROUND(
-	SUM(t1.t10_revenue) / MAX(t2.t_revenue) * 100 , 
-	2
-) AS Revenue_Share_Percentage
+    SUM(t1.t10_revenue) / MAX(t2.t_revenue) * 100,
+    2
+) AS revenue_share_percentage
 FROM top_10_revenue AS t1
 CROSS JOIN total_revenue AS t2;
 /*
  ----------------------------
 | "revenue_share_percentage" |
  ----------------------------
-|   		7.60 %			  | 
+|   		7.63 %			  | 
  ----------------------------
+
+   Top 10 revenue:  1,443,503.89
+Total net revenue: 18,929,085.66
 */
 
 /*
 Key Findings:
 1. World War 2 Gliders lead in quantity, not revenue.
-	* 104,435 net units.
-	* £24,083.93 net revenue.
-This suggests that high sales volume doesn't necessarily mean high financial contribution.
+   - 104,435 net units, but only 24,083.93 net revenue (about 0.23 per unit).
+   - Six of the top 10 products by units do not reach the top 10 by revenue:
+     World War 2 Gliders, Pack of 72 Retrospot Cake Cases, Brocade Ring Purse,
+     Pack of 60 Pink Paisley Cake Cases, 60 Teatime Fairy Cake Cases and
+     Assorted Colours Silk Fan. They are low-priced items that sell in bulk.
+   High sales volume does not necessarily mean high financial contribution.
 
-2. Regency Cakestand generates the highest revenue despite 
-not appearing among the top 10 products by net quantity, 
-suggesting a relatively high revenue contribution per unit.
+2. Regency Cakestand generates the highest revenue (314,045.02) despite not
+   appearing among the top 10 products by net quantity (25,028 units).
+   This is about 12.55 revenue per unit, far above the low-priced bulk sellers.
 
-3. Some products perform well in both rankings.
+3. Four products perform well in both rankings:
+   - Jumbo Bag Red Retrospot: 3rd in revenue, 2nd in quantity
+   - White Hanging Heart T-Light Holder: 2nd in revenue, 4th in quantity
+   - Small Popcorn Holder: 8th in revenue, 5th in quantity
+   - Assorted Colour Bird Ornament: 5th in revenue, 6th in quantity
+   These combine high sales volume with substantial revenue.
 
-For example, Jumbo Bag Red Retrospot ranks:
-- Third in revenue.
-- Second in quantity.
-These products are particularly interesting because they combine high sales volume 
-with substantial revenue.
-
-4. Top 10 products contribute approximately 7.60% of total revenue,
-and the remaining products contribute approximately 92.40%.
-
-5. Products outside the top 10 collectively contribute
-approximately 92.40% of total revenue. Further analysis
-is needed to understand the revenue distribution
-among these products.
-
+4. Revenue is spread across many products. The top 10 products (about 0.2% of
+   the 4,747 products) generate 7.63% of net revenue, and the best product
+   (Regency Cakestand) is only 1.66% on its own. The remaining 92.37% comes
+   from all other products, so the business does not depend on a few products.
 */
