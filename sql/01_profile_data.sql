@@ -31,11 +31,11 @@ WHERE table_name = 'sales_data';
 |   "column_name"    :   "column_name"     :         "data_type"            |
 | (Original Dataset) : ( Kaggle Version )  :                                |
  ---------------------------------------------------------------------------
-|    "UnitPrice"     :      "price"		   :       "numeric (10, 2)"        |
-|    "Quantity"      :     "quantity"	   :          "integer"             |
+|    "UnitPrice"     :      "price"		:       "numeric (10, 2)"        |
+|    "Quantity"      :     "quantity"	    :          "integer"             |
 |   "InvoiceDate"    :    "invoicedate"    :  "timestamp without time zone" |
 |    "CustomerID"    :    "customerid"     :     "character varying (20)"   |
-|    "InvoiceNo"     :     "invoice"	   :     "character varying (20)"   |
+|    "InvoiceNo"     :     "invoice"	    :     "character varying (20)"   |
 |     "Country"      :     "country"       :     "character varying (50)"   |
 |    "StockCode"     :    "stockcode"      :     "character varying (20)"   |
 |   "Description"    :   "description"     :     "character varying (255)"  |
@@ -67,7 +67,8 @@ FROM sales_data;
 -- Get the counts of unique products
 SELECT COUNT(DISTINCT stockcode) AS "Total Counts of unique products"
 FROM sales_data;
--- Total counts of unique products: 5305
+-- 5,305 in the raw data. After converting stock codes to uppercase, 
+-- there are 4,747 unique products (see 02_clean_data.sql).
 -- Note: some stockcode has an additional letter which is another variant of the same product
 
 -- Get the counts of unique countries
