@@ -41,7 +41,9 @@ Decisions made:
 ## KPI Definitions
 - **Revenue:** net revenue (sales minus cancellations)
 - **Orders:** distinct invoices that are not cancellations
-- **Customers:** distinct customer IDs (rows with no ID are not counted)
+- **Customers:** distinct customers with at least one non-cancelled order (5,852).
+  
+  ( A further 23 customers appear only in cancellations and are not counted )
 - **Average order value:** net revenue divided by orders
 
 ## Project Status
